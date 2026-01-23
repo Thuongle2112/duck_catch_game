@@ -87,4 +87,26 @@ class TimerComponent extends TextComponent with HasGameRef<FlameGame> {
       }
     }
   }
+
+  /// Reset the timer to start from the beginning
+  void resetTimer() {
+    elapsedTime = 0;
+    text = 'Time: $duration';
+    
+    // Reset color to white
+    textRenderer = TextPaint(
+      style: const TextStyle(
+        color: Colors.white,
+        fontSize: 32,
+        fontWeight: FontWeight.bold,
+        shadows: [
+          Shadow(
+            offset: Offset(2, 2),
+            blurRadius: 3,
+            color: Colors.black45,
+          ),
+        ],
+      ),
+    );
+  }
 }

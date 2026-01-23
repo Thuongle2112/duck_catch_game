@@ -4,11 +4,13 @@ import 'package:flutter/material.dart';
 class GameOverOverlay extends StatelessWidget {
   final int score;
   final VoidCallback onRestart;
+  final VoidCallback? onBackToMenu;
 
   const GameOverOverlay({
     super.key,
     required this.score,
     required this.onRestart,
+    this.onBackToMenu,
   });
 
   @override
@@ -29,7 +31,7 @@ class GameOverOverlay extends StatelessWidget {
               children: [
                 // Game Over Title
                 const Text(
-                  '🦆 GAME OVER 🦆',
+                  'THE END',
                   style: TextStyle(
                     fontSize: 36,
                     fontWeight: FontWeight.bold,
@@ -109,6 +111,36 @@ class GameOverOverlay extends StatelessWidget {
                     elevation: 4,
                   ),
                 ),
+                
+                const SizedBox(height: 16),
+                
+                // Back to Menu Button
+                if (onBackToMenu != null)
+                  OutlinedButton.icon(
+                    onPressed: onBackToMenu,
+                    icon: const Icon(Icons.home, size: 24),
+                    label: const Text(
+                      'BACK TO MENU',
+                      style: TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: Colors.blue,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 32,
+                        vertical: 16,
+                      ),
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(30),
+                      ),
+                      side: const BorderSide(
+                        color: Colors.blue,
+                        width: 2,
+                      ),
+                    ),
+                  ),
                 
                 const SizedBox(height: 16),
                 
