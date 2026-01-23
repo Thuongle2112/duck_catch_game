@@ -1,6 +1,4 @@
 // dart
-    import 'dart:ui';
-
     import 'package:flame/components.dart';
     import 'package:flame/events.dart';
     import 'package:flame/game.dart';
@@ -8,15 +6,20 @@
     import 'dart:math';
     import 'hand_catch_effect.dart';
     import 'package:flutter/foundation.dart';
+    import '../models/duck_skin.dart';
 
     /// Duck component with animation, movement, and tap detection
+    /// Now supports multiple skins with different rarities and score values
     class Duck extends SpriteAnimationComponent with TapCallbacks, HasGameRef<FlameGame> {
-      // Callback when duck is caught
-      final VoidCallback onCaught;
+      // Duck skin containing asset, rarity, and score value
+      final DuckSkin skin;
+      
+      // Callback when duck is caught (now passes score value)
+      final Function(int scoreValue) onCaught;
 
       // Movement properties
       late Vector2 velocity;
-      final double speed = 100.0; // pixels per second
+      late double speed; // Speed determined by rarity
       final Random random = Random();
 
       // Size of the duck
@@ -24,15 +27,22 @@
 
       Duck({
         required Vector2 position,
+        required this.skin,
         required this.onCaught,
       }) : super(
               position: position,
               size: Vector2.all(duckSize),
               anchor: Anchor.center,
             ) {
-        // Set random velocity
+        // Set speed based on rarity
+        speed = skin.moveSpeed;
+        
+        // Set random velocity direction
         final angle = random.nextDouble() * 2 * pi;
         velocity = Vector2(cos(angle), sin(angle)) * speed;
+        
+        // Debug log for spawn
+        debugPrint('🦆 Spawned: ${skin.rarity.emoji} ${skin.rarity.displayName} | Speed: ${speed}px/s | Score: ${skin.scoreValue}');
       }
 
       @override
@@ -44,10 +54,12 @@
       }
 
       /// Loads the duck running animation from sprite sheet
-      /// Sprite sheet: duck_run.png (256x64, 4 frames @ 64x64 each)
+      /// Uses the skin's asset path to load the correct variant
       Future<SpriteAnimation> _loadDuckAnimation() async {
-        // Load the sprite sheet image
-        final spriteSheet = await gameRef.images.load('duck_run.png');
+        // Load the sprite sheet image from skin
+        final spriteSheet = await gameRef.images.load(skin.assetPath);
+        
+        debugPrint('🦆 Loading duck: ${skin.rarity.displayName} (${skin.assetPath})');
         
         // Calculate frame dimensions (1 row, 4 frames)
         const frameCount = 4;
@@ -73,13 +85,11 @@
         );
       }
 
-
-
       @override
       void update(double dt) {
         super.update(dt);
 
-        // Update position
+        // Update position (frame-rate independent)
         position += velocity * dt;
 
         // Bounce off screen edges
@@ -100,12 +110,14 @@
         } else if (velocity.x > 0) {
           scale.x = 1;  // Face right
         }
+        
+        // Speed does NOT change during lifetime - set at spawn only
       }
 
       @override
       void onTapDown(TapDownEvent event) {
-        debugPrint('[HAND_DEBUG] ========================================');
-        debugPrint('[HAND_DEBUG] 🦆 DUCK TAPPED!');
+        debugPrint('[HAND_DEBUG] ${skin.rarity.emoji} Rarity: ${skin.rarity.displayName}');
+        debugPrint('[HAND_DEBUG] 💰 Score Value: ${skin.scoreValue}');
         debugPrint('[HAND_DEBUG] ========================================');
         debugPrint('[HAND_DEBUG] 📍 Duck Info:');
         debugPrint('[HAND_DEBUG]    Position: $position');
@@ -120,9 +132,9 @@
         debugPrint('[HAND_DEBUG]    Game children count BEFORE: ${gameRef.children.length}');
         debugPrint('[HAND_DEBUG]    Game type: ${gameRef.runtimeType}');
         
-        // Duck was caught!
-        debugPrint('[HAND_DEBUG] 📢 Calling onCaught()...');
-        onCaught();
+        // Duck was caught! Pass the score value
+        debugPrint('[HAND_DEBUG] 📢 Calling onCaught(${skin.scoreValue})...');
+        onCaught(skin.scoreValue);
         debugPrint('[HAND_DEBUG] ✅ onCaught() completed');
         
         // Spawn hand catch effect at the duck's position
